@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PDV Mercado - Lanchonete</title>
+
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --line:#e5e7eb;
+      --shadow:0 10px 30px rgba(2,6,23,.08);
+      --primary:#0ea5e9;
+      --primary2:#0284c7;
+      --success:#16a34a;
+      --danger:#dc2626;
+      --dark:#0b1220;
+      --chip:#eef2ff;
+      --chipText:#3730a3;
+    }
+
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text)}
+    header{
+      background:linear-gradient(90deg,var(--dark),#111827);
+      color:#fff;padding:14px 16px;
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      position:sticky;top:0;z-index:10;
+      box-shadow:0 8px 22px rgba(0,0,0,.20);
+    }
+    header b{font-size:15px;letter-spacing:.3px}
+    header small{opacity:.85}
+
+    .wrap{
+      max-width:1200px;margin:0 auto;padding:14px;
+      display:grid;grid-template-columns:1.25fr .75fr;gap:14px
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid rgba(226,232,240,.9);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      padding:14px;
+    }
+
+    h2{margin:0 0 10px;font-size:13px;color:#111827;letter-spacing:.2px}
+
+    label{display:block;font-size:12px;color:var(--muted);margin:8px 0 6px}
+    input,select,button{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      font-size:14px;
+      outline:none;
+      transition:.15s;
+      background:#fff;
+    }
+    input:focus,select:focus{border-color:rgba(14,165,233,.6);box-shadow:0 0 0 4px rgba(14,165,233,.12)}
+
+    button{
+      border:0;
+      background:linear-gradient(180deg,var(--primary),var(--primary2));
+      color:#fff;font-weight:800;cursor:pointer;
+      box-shadow:0 8px 16px rgba(2,132,199,.25);
+    }
+    button:hover{filter:brightness(1.02);transform:translateY(-1px)}
+    button:active{transform:translateY(0)}
+    button.secondary{
+      background:#f8fafc;color:#0f172a;border:1px solid var(--line);
+      box-shadow:none;
+      font-weight:800;
+    }
+    button.secondary:hover{background:#f1f5f9}
+    button.danger{
+      background:linear-gradient(180deg,#ef4444,var(--danger));
+      box-shadow:0 8px 16px rgba(220,38,38,.18);
+    }
+    button.success{
+      background:linear-gradient(180deg,#22c55e,var(--success));
+      box-shadow:0 8px 16px rgba(22,163,74,.18);
+    }
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+    .pillRow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+    .pill{
+      background:var(--chip);
+      color:var(--chipText);
+      border:1px solid rgba(99,102,241,.20);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .list{
+      border:1px solid var(--line);
+      border-radius:14px;
+      overflow:auto;max-height:360px;
+      background:#fff;
+    }
+    .item{
+      display:grid;grid-template-columns:1fr auto;
+      gap:10px;padding:12px;
+      border-bottom:1px solid rgba(241,245,249,.9);
+      align-items:center;
+    }
+    .item:last-child{border-bottom:0}
+    .item b{font-size:14px}
+    .muted{color:var(--muted);font-size:12px}
+
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .row button{width:auto}
+
+    .cart{
+      border:1px solid var(--line);
+      border-radius:14px;
+      overflow:auto;max-height:280px;
+      background:#fff;
+    }
+    .cartItem{
+      display:grid;grid-template-columns:1fr auto;
+      gap:10px;padding:12px;
+      border-bottom:1px solid rgba(241,245,249,.9);
+      align-items:center;
+    }
+    .cartItem:last-child{border-bottom:0}
+
+    .qty{display:flex;align-items:center;gap:8px}
+    .qty button{padding:8px 12px;border-radius:10px}
+    .qty span{min-width:30px;text-align:center;font-weight:900}
+
+    .sep{height:1px;background:var(--line);margin:12px 0}
+
+    .totalBox{
+      border:1px solid rgba(14,165,233,.25);
+      background:linear-gradient(180deg,rgba(14,165,233,.08),rgba(14,165,233,.03));
+      padding:12px;border-radius:14px;
+      display:flex;justify-content:space-between;align-items:flex-end;gap:10px;
+    }
+    .totalBox .label{color:var(--muted);font-size:12px;font-weight:700}
+    .totalBox .value{font-size:22px;font-weight:1000;letter-spacing:.3px}
+
+    .btnGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .btnGrid .wide{grid-column:1 / -1}
+
+    /* ===== Cupons: nunca aparecem na tela ===== */
+    #receipt, #cashReceipt, #periodReceipt { display:none; }
+
+    /* ===== Estilos do papel (usados na impressão) ===== */
+    .paper{width:72mm;margin:0 auto;font-size:12px;font-family:Arial}
+    .c{text-align:center}
+    .hr{border-top:1px dashed #000;margin:8px 0}
+    .r{display:flex;justify-content:space-between;gap:8px}
+    .big{font-size:14px;font-weight:900}
+    .small{font-size:11px}
+
+    /* ===== Impressão: mostra só o cupom correto ===== */
+    @media print{
+      header,.wrap,.no-print{display:none!important}
+      body.print-sale #receipt{ display:block; }
+      body.print-cash #cashReceipt{ display:block; }
+      body.print-period #periodReceipt{ display:block; }
+    }
+
+    @media (max-width: 980px){
+      .wrap{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div>
+    <b>PDV Mercado - Lanchonete</b><br>
+    <small>Cadastro • Vendas • Relatórios • Cupom não fiscal</small>
+  </div>
+  <small id="today"></small>
+</header>
+
+<div class="wrap no-print">
+  <section class="card">
+    <div class="row" style="justify-content:space-between;">
+      <h2>Produtos <span class="muted" id="prodCount">(0)</span></h2>
+      <div class="row">
+        <button class="secondary" id="btnLoad" type="button">Carregar cardápio</button>
+        <button class="secondary" id="btnResetProducts" type="button">Zerar produtos</button>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div>
+        <label>Buscar</label>
+        <input id="search" placeholder="Ex: shawarma, coca..." />
+      </div>
+      <div>
+        <label>Categoria</label>
+        <select id="filterCat"></select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="secondary" id="btnShowAll" type="button">Mostrar tudo</button>
+      </div>
+    </div>
+
+    <div class="pillRow">
+      <span class="pill">Dica: use a busca rápida</span>
+      <span class="pill">Toque em “Adicionar” pra ir pro carrinho</span>
+      <span class="pill">Impressão 72mm</span>
+    </div>
+
+    <div class="sep"></div>
+    <div class="list" id="prodList"></div>
+
+    <div class="sep"></div>
+    <h2>Cadastrar produto (manual)</h2>
+
+    <div class="grid3">
+      <div>
+        <label>Nome</label>
+        <input id="pName" placeholder="Ex: Coca-Cola lata" />
+      </div>
+      <div>
+        <label>Categoria</label>
+        <input id="pCat" placeholder="Ex: Bebidas" />
+      </div>
+      <div>
+        <label>Preço (R$)</label>
+        <input id="pPrice" placeholder="Ex: 6,00" inputmode="decimal" />
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+      <button class="success" id="btnAdd" type="button">Adicionar produto</button>
+    </div>
+    <div class="muted">Dica: use vírgula no preço (ex: 29,99).</div>
+  </section>
+
+  <aside class="card">
+    <h2>Venda atual</h2>
+    <div class="cart" id="cart"></div>
+
+    <div class="sep"></div>
+    <div class="grid2">
+      <div>
+        <label>Pagamento</label>
+        <select id="pay">
+          <option value="PIX">Pix</option>
+          <option value="DINHEIRO">Dinheiro</option>
+          <option value="CARTAO">Cartão</option>
+        </select>
+      </div>
+      <div>
+        <label>Obs. (opcional)</label>
+        <input id="obs" placeholder="Ex: sem cebola, troco..." />
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="totalBox">
+      <div>
+        <div class="label">Total</div>
+        <div class="value" id="total">R$ 0,00</div>
+      </div>
+      <div class="row">
+        <button id="btnFinish" type="button">Finalizar + Imprimir</button>
+        <button class="secondary" id="btnClearCart" type="button">Limpar</button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="btnGrid">
+      <button class="secondary" id="btnWeek" type="button">Imprimir Relatório Semanal 🔒</button>
+      <button class="secondary" id="btnMonth" type="button">Imprimir Relatório Mensal 🔒</button>
+      <button class="danger wide" id="btnCloseCash" type="button">Fechar Caixa (com senha)</button>
+    </div>
+
+    <div class="sep"></div>
+    <h2>Relatório (hoje)</h2>
+    <div class="muted" id="report"></div>
+  </aside>
+</div>
+
+<!-- CUPOM DE VENDA -->
+<section id="receipt">
+  <div class="paper">
+    <div class="c" style="margin-bottom:6px;">
+      <img src="logo.png" alt="Logo" style="max-width:48mm; max-height:18mm; object-fit:contain;">
+    </div>
+
+    <div class="c big" id="rcStore">QUICK CHICK</div>
+    <div class="c small">CUPOM NÃO FISCAL</div>
+
+    <div class="hr"></div>
+    <div class="c small">
+      Pedidos e WhatsApp<br>
+      <b>(11) 95876-8756</b>
+    </div>
+
+    <div class="hr"></div>
+    <div class="small" id="rcDate"></div>
+    <div class="small">Pagamento: <b id="rcPay"></b></div>
+    <div class="small" id="rcObs"></div>
+
+    <div class="hr"></div>
+    <div id="rcItems"></div>
+
+    <div class="hr"></div>
+    <div class="r big"><div>TOTAL</div><div id="rcTotal"></div></div>
+
+    <div class="hr"></div>
+    <div class="c small">Obrigado pela preferência ❤️</div>
+  </div>
+</section>
+
+<!-- CUPOM DE FECHAMENTO -->
+<section id="cashReceipt">
+  <div class="paper">
+    <div class="c big">QUICK CHICK</div>
+    <div class="c small">FECHAMENTO DE CAIXA</div>
+
+    <div class="hr"></div>
+    <div class="small" id="fcDate"></div>
+    <div class="hr"></div>
+
+    <div class="r"><div>Pix</div><div id="fcPix"></div></div>
+    <div class="r"><div>Dinheiro</div><div id="fcDin"></div></div>
+    <div class="r"><div>Cartão</div><div id="fcCar"></div></div>
+
+    <div class="hr"></div>
+    <div class="r big"><div>TOTAL</div><div id="fcTotal"></div></div>
+
+    <div class="hr"></div>
+    <div class="c small">Vendas do dia: <span id="fcCount"></span></div>
+    <div class="hr"></div>
+    <div class="c small">Conferido por: ____________________</div>
+  </div>
+</section>
+
+<!-- CUPOM DE RELATÓRIO (SEMANA / MÊS) -->
+<section id="periodReceipt">
+  <div class="paper">
+    <div class="c big">QUICK CHICK</div>
+    <div class="c small" id="prTitle">RELATÓRIO</div>
+
+    <div class="hr"></div>
+    <div class="small" id="prRange"></div>
+    <div class="small" id="prPrinted"></div>
+    <div class="hr"></div>
+
+    <div class="r"><div>Pix</div><div id="prPix"></div></div>
+    <div class="r"><div>Dinheiro</div><div id="prDin"></div></div>
+    <div class="r"><div>Cartão</div><div id="prCar"></div></div>
+
+    <div class="hr"></div>
+    <div class="r big"><div>TOTAL</div><div id="prTotal"></div></div>
+
+    <div class="hr"></div>
+    <div class="c small">Total de vendas: <span id="prCount"></span></div>
+    <div class="hr"></div>
+    <div class="c small">Assinatura: ____________________</div>
+  </div>
+</section>
+
+<script>
+  // ===== CONFIG =====
+  const SENHA_FECHAR_CAIXA = "1234";   // troque
+  const SENHA_RELATORIOS   = "2010";   // troque (senha para imprimir semana/mês)
+
+  // ===== Helpers =====
+  const K_PRODUCTS = "pdv2_products";
+  const K_SALES = "pdv2_sales_by_day"; // {"YYYY-MM-DD":[sale...]}
+
+  const brl = (n) => n.toLocaleString("pt-BR", { style:"currency", currency:"BRL" });
+
+  const dayKey = (dateObj = new Date()) => {
+    const d = dateObj;
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  };
+
+  const parsePrice = (s) => {
+    if(!s) return NaN;
+    const t = String(s)
+      .replace(/\s/g,"")
+      .replace("R$","")
+      .replace(/\./g,"")
+      .replace(",",".");
+    const v = Number(t);
+    return Number.isFinite(v) ? v : NaN;
+  };
+
+  const startOfMonth = (d=new Date()) => new Date(d.getFullYear(), d.getMonth(), 1);
+  const endOfMonth = (d=new Date()) => new Date(d.getFullYear(), d.getMonth()+1, 0, 23, 59, 59, 999);
+
+  function pedirSenha(titulo){
+    const senha = prompt(`${titulo}\nDigite a senha:`);
+    if (senha === null) return false;
+    if (senha !== SENHA_RELATORIOS) {
+      alert("Senha incorreta!");
+      return false;
+    }
+    return true;
+  }
+
+  // ===== State =====
+  let products = [];
+  let cart = [];
+  let salesByDay = {};
+
+  // ===== DOM =====
+  const elToday = document.getElementById("today");
+  const elProdList = document.getElementById("prodList");
+  const elProdCount = document.getElementById("prodCount");
+  const elSearch = document.getElementById("search");
+  const elFilterCat = document.getElementById("filterCat");
+  const elCart = document.getElementById("cart");
+  const elTotal = document.getElementById("total");
+  const elReport = document.getElementById("report");
+
+  const elPName = document.getElementById("pName");
+  const elPCat  = document.getElementById("pCat");
+  const elPPrice= document.getElementById("pPrice");
+
+  const elPay = document.getElementById("pay");
+  const elObs = document.getElementById("obs");
+
+  // Cupom de venda
+  const rcDate  = document.getElementById("rcDate");
+  const rcPay   = document.getElementById("rcPay");
+  const rcObs   = document.getElementById("rcObs");
+  const rcItems = document.getElementById("rcItems");
+  const rcTotal = document.getElementById("rcTotal");
+
+  // ===== Storage =====
+  function loadAll() {
+    products = JSON.parse(localStorage.getItem(K_PRODUCTS) || "[]");
+    salesByDay = JSON.parse(localStorage.getItem(K_SALES) || "{}");
+  }
+  function saveProducts(){ localStorage.setItem(K_PRODUCTS, JSON.stringify(products)); }
+  function saveSales(){ localStorage.setItem(K_SALES, JSON.stringify(salesByDay)); }
+
+  // ===== UI =====
+  function categories() {
+    const set = new Set(products.map(p => p.cat));
+    return ["Todas", ...Array.from(set).sort((a,b)=>a.localeCompare(b,"pt-BR"))];
+  }
+
+  function renderCats() {
+    const cats = categories();
+    const current = elFilterCat.value || "Todas";
+    elFilterCat.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+    elFilterCat.value = cats.includes(current) ? current : "Todas";
+  }
+
+  function renderProducts() {
+    const q = elSearch.value.trim().toLowerCase();
+    const cat = elFilterCat.value || "Todas";
+
+    let list = products.slice();
+    if (cat !== "Todas") list = list.filter(p => p.cat === cat);
+    if (q) list = list.filter(p =>
+      p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)
+    );
+
+    elProdCount.textContent = `(${products.length})`;
+
+    if (list.length === 0) {
+      elProdList.innerHTML = `<div class="muted" style="padding:12px;">Nenhum produto.</div>`;
+      return;
+    }
+
+    elProdList.innerHTML = list.map(p => `
+      <div class="item">
+        <div>
+          <b>${p.name}</b>
+          <div class="muted">${p.cat} • ${brl(p.price)}</div>
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button class="secondary" type="button" onclick="addToCart('${p.id}')">Adicionar</button>
+          <button class="secondary" type="button" onclick="delProd('${p.id}')" title="Excluir">🗑</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderCart() {
+    if (cart.length === 0) {
+      elCart.innerHTML = `<div class="muted" style="padding:12px;">Carrinho vazio.</div>`;
+    } else {
+      elCart.innerHTML = cart.map(i => `
+        <div class="cartItem">
+          <div>
+            <b>${i.name}</b>
+            <div class="muted">${brl(i.price)}</div>
+          </div>
+          <div class="qty">
+            <button class="secondary" type="button" onclick="qty('${i.id}',-1)">-</button>
+            <span>${i.qty}</span>
+            <button class="secondary" type="button" onclick="qty('${i.id}',1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const total = cart.reduce((s,i)=>s + i.price*i.qty, 0);
+    elTotal.textContent = brl(total);
+  }
+
+  function getTodaySales(){
+    const k = dayKey();
+    if(!salesByDay[k]) salesByDay[k] = [];
+    return salesByDay[k];
+  }
+
+  function renderReport(){
+    const sales = getTodaySales();
+    let pix=0, din=0, car=0, tot=0;
+
+    for(const s of sales){
+      tot += s.total;
+      if(s.pay==="PIX") pix += s.total;
+      if(s.pay==="DINHEIRO") din += s.total;
+      if(s.pay==="CARTAO") car += s.total;
+    }
+
+    elReport.innerHTML = `
+      <div class="row" style="justify-content:space-between;"><span>Pix</span><b>${brl(pix)}</b></div>
+      <div class="row" style="justify-content:space-between;"><span>Dinheiro</span><b>${brl(din)}</b></div>
+      <div class="row" style="justify-content:space-between;"><span>Cartão</span><b>${brl(car)}</b></div>
+      <div class="row" style="justify-content:space-between;"><span>Total</span><b>${brl(tot)}</b></div>
+      <div class="row" style="justify-content:space-between;"><span>Vendas</span><b>${sales.length}</b></div>
+    `;
+  }
+
+  // ===== Actions =====
+  function addProduct(name, cat, price){
+    const n = String(name||"").trim();
+    const c = String(cat||"").trim() || "Outros";
+    const p = Number(price);
+
+    if(!n){ alert("Digite o nome do produto."); return; }
+    if(!Number.isFinite(p) || p<=0){ alert("Preço inválido. Ex: 6,00"); return; }
+
+    const id = "p_"+Math.random().toString(16).slice(2);
+    products.push({id, name:n, cat:c, price:p});
+    saveProducts();
+    renderCats();
+    renderProducts();
+
+    elPName.value = "";
+    elPPrice.value = "";
+    elPName.focus();
+  }
+
+  window.delProd = function(id){
+    products = products.filter(p=>p.id!==id);
+    saveProducts();
+    renderCats();
+    renderProducts();
+  };
+
+  window.addToCart = function(id){
+    const p = products.find(x=>x.id===id);
+    if(!p) return;
+
+    const it = cart.find(x=>x.id===id);
+    if(it) it.qty++;
+    else cart.push({id:p.id, name:p.name, price:p.price, qty:1});
+    renderCart();
+  };
+
+  window.qty = function(id, delta){
+    const it = cart.find(x=>x.id===id);
+    if(!it) return;
+
+    it.qty += delta;
+    if(it.qty<=0) cart = cart.filter(x=>x.id===id);
+    renderCart();
+  };
+
+  function buildReceipt(sale){
+    rcDate.textContent = "Data: " + new Date(sale.date).toLocaleString("pt-BR");
+    rcPay.textContent = sale.pay;
+    rcObs.textContent = sale.obs ? ("Obs.: " + sale.obs) : "";
+    rcItems.innerHTML = sale.items.map(it => `
+      <div class="r"><div>${it.qty}x ${it.name}</div><div>${brl(it.qty*it.price)}</div></div>
+    `).join("");
+    rcTotal.textContent = brl(sale.total);
+  }
+
+  function finishSale(){
+    if(cart.length===0){ alert("Carrinho vazio."); return; }
+
+    const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+    const sale = {
+      id: "s_"+Date.now(),
+      date: new Date().toISOString(),
+      pay: elPay.value,
+      obs: elObs.value.trim(),
+      items: cart.map(i=>({name:i.name, qty:i.qty, price:i.price})),
+      total
+    };
+
+    getTodaySales().push(sale);
+    saveSales();
+    buildReceipt(sale);
+
+    document.body.classList.remove("print-cash","print-period");
+    document.body.classList.add("print-sale");
+    window.print();
+
+    cart = [];
+    elObs.value = "";
+    renderCart();
+    renderReport();
+  }
+
+  function loadMenu(){
+    const menu = [
+      ["Almoços","Contra filé acebolado com fritas",29.99],
+      ["Almoços","Filé de frango com fritas",22.99],
+      ["Almoços","Bisteca com fritas",22.99],
+      ["Almoços","Costela com fritas",22.99],
+      ["Almoços","Feijoada",70.00],
+      ["Almoços","Filé de peixe",22.99],
+      ["Batatas","Batata pequena",24.99],
+      ["Batatas","Batata grande",34.99],
+      ["Shawarmas","Shawarma Carne",29.99],
+      ["Shawarmas","Shawarma Frango",24.99],
+      ["Shawarmas","Shawarma Misto",29.99],
+      ["Shawarmas","Shawarma Burger",34.99],
+      ["Salgados","Coxinha de frango",4.99],
+      ["Salgados","Enroladinho de salsicha",4.99],
+      ["Salgados","Bolinho de queijo",4.99],
+      ["Salgados","Kibe árabe",6.99],
+      ["Salgados","Esfiha de carne",7.99],
+      ["Salgados","Esfiha de carne com queijo",7.99],
+      ["Salgados","Esfiha de queijo",7.99],
+      ["Bebidas","Coca-Cola 350ml",6.00],
+      ["Bebidas","Coca-Cola Zero 350ml",6.00],
+      ["Bebidas","Guaraná Antarctica 350ml",6.00],
+      ["Bebidas","Guaraná Antarctica Zero 350ml",6.00],
+      ["Bebidas","Sprite 350ml",6.00],
+      ["Bebidas","Fanta Uva 350ml",6.00],
+      ["Bebidas","Fanta Laranja 350ml",6.00],
+      ["Bebidas","Schweppes 350ml",6.00],
+      ["Bebidas","Coca-Cola 200ml",3.00],
+      ["Bebidas","Coca-Cola 600ml",9.00],
+      ["Bebidas","Coca-Cola Zero 600ml",9.00],
+      ["Sucos","Del Valle Uva 290ml",6.00],
+      ["Sucos","Del Valle Pêssego 290ml",6.00],
+      ["Sucos","Del Valle Maracujá 290ml",6.00],
+      ["Sucos","Del Valle Goiaba 290ml",6.00],
+      ["Águas","Água sem gás 510ml",4.00],
+      ["Águas","Água com gás 510ml",5.00],
+      ["Bebidas","H2O",9.00],
+      ["Bebidas","H2O Limoneto",9.00],
+      ["Cervejas","Heineken Zero 330ml",9.99],
+      ["Cervejas","Heineken 330ml",9.99],
+      ["Cervejas","Budweiser 330ml",9.99],
+      ["Cervejas","Corona 330ml",9.99],
+      ["Cervejas","Brahma Duplo Malte 350ml",7.00],
+      ["Cervejas","Heineken 350ml",7.00],
+      ["Cervejas","Original 269ml",6.00],
+      ["Cervejas","Xeque Mate",9.50],
+      ["Cervejas","Original 600ml",11.99],
+      ["Cervejas","Heineken 600ml",12.99],
+      ["Cervejas","Brahma 600ml",9.99],
+      ["Cervejas","Skol 600ml",9.99],
+    ];
+
+    products = menu.map(([cat,name,price]) => ({
+      id: "p_"+Math.random().toString(16).slice(2),
+      cat, name, price
+    }));
+
+    saveProducts();
+    renderCats();
+    renderProducts();
+    alert("Cardápio carregado!");
+  }
+
+  function fecharCaixa(){
+    const senha = prompt("Digite a senha para fechar o caixa:");
+    if (senha === null) return;
+    if (senha !== SENHA_FECHAR_CAIXA) {
+      alert("Senha incorreta!");
+      return;
+    }
+
+    const sales = getTodaySales();
+    if(sales.length === 0){
+      alert("Não há vendas para fechar o caixa.");
+      return;
+    }
+
+    let pix=0, din=0, car=0, tot=0;
+    for(const s of sales){
+      tot += s.total;
+      if(s.pay==="PIX") pix += s.total;
+      if(s.pay==="DINHEIRO") din += s.total;
+      if(s.pay==="CARTAO") car += s.total;
+    }
+
+    document.getElementById("fcDate").textContent =
+      "Data: " + new Date().toLocaleString("pt-BR");
+    document.getElementById("fcPix").textContent = brl(pix);
+    document.getElementById("fcDin").textContent = brl(din);
+    document.getElementById("fcCar").textContent = brl(car);
+    document.getElementById("fcTotal").textContent = brl(tot);
+    document.getElementById("fcCount").textContent = sales.length;
+
+    document.body.classList.remove("print-sale","print-period");
+    document.body.classList.add("print-cash");
+    window.print();
+
+    // limpa vendas do dia após fechar
+    salesByDay[dayKey()] = [];
+    saveSales();
+
+    cart = [];
+    renderCart();
+    renderReport();
+  }
+
+  // ===== Relatórios Semana/Mês =====
+  function collectSalesBetween(startDate, endDate){
+    const all = [];
+    const cur = new Date(startDate.getTime());
+    cur.setHours(0,0,0,0);
+
+    const end = new Date(endDate.getTime());
+    end.setHours(23,59,59,999);
+
+    while(cur <= end){
+      const k = dayKey(cur);
+      const daySales = salesByDay[k] || [];
+      for(const s of daySales) all.push(s);
+      cur.setDate(cur.getDate()+1);
+    }
+    return all;
+  }
+
+  function buildPeriodReceipt(type){
+    const now = new Date();
+    let title = "RELATÓRIO";
+    let rangeText = "";
+
+    let start, end;
+
+    if(type === "semana"){
+      title = "RELATÓRIO SEMANAL";
+      end = new Date(now);
+      start = new Date(now);
+      start.setDate(start.getDate() - 6);
+      start.setHours(0,0,0,0);
+      end.setHours(23,59,59,999);
+      rangeText = `Período: ${start.toLocaleDateString("pt-BR")} até ${end.toLocaleDateString("pt-BR")}`;
+    } else {
+      title = "RELATÓRIO MENSAL";
+      start = startOfMonth(now);
+      end = endOfMonth(now);
+      rangeText = `Período: ${start.toLocaleDateString("pt-BR")} até ${end.toLocaleDateString("pt-BR")}`;
+    }
+
+    const sales = collectSalesBetween(start, end);
+    if(sales.length === 0){
+      alert("Não há vendas nesse período.");
+      return;
+    }
+
+    let pix=0, din=0, car=0, tot=0;
+    for(const s of sales){
+      tot += s.total;
+      if(s.pay==="PIX") pix += s.total;
+      if(s.pay==="DINHEIRO") din += s.total;
+      if(s.pay==="CARTAO") car += s.total;
+    }
+
+    document.getElementById("prTitle").textContent = title;
+    document.getElementById("prRange").textContent = rangeText;
+    document.getElementById("prPrinted").textContent = "Impresso em: " + new Date().toLocaleString("pt-BR");
+
+    document.getElementById("prPix").textContent = brl(pix);
+    document.getElementById("prDin").textContent = brl(din);
+    document.getElementById("prCar").textContent = brl(car);
+    document.getElementById("prTotal").textContent = brl(tot);
+    document.getElementById("prCount").textContent = sales.length;
+
+    document.body.classList.remove("print-sale","print-cash");
+    document.body.classList.add("print-period");
+    window.print();
+  }
+
+  function imprimirRelatorio(tipo){
+    // 🔒 senha para imprimir relatórios
+    const ok = pedirSenha("Impressão de Relatório");
+    if(!ok) return;
+
+    if(tipo === "semana") buildPeriodReceipt("semana");
+    if(tipo === "mes") buildPeriodReceipt("mes");
+  }
+
+  window.onafterprint = () => {
+    document.body.classList.remove("print-sale","print-cash","print-period");
+  };
+
+  // ===== Events =====
+  document.getElementById("btnAdd").addEventListener("click", () => {
+    addProduct(elPName.value, elPCat.value, parsePrice(elPPrice.value));
+  });
+
+  document.getElementById("btnClearCart").addEventListener("click", () => {
+    cart=[]; renderCart();
+  });
+
+  document.getElementById("btnFinish").addEventListener("click", finishSale);
+  document.getElementById("btnCloseCash").addEventListener("click", fecharCaixa);
+  document.getElementById("btnLoad").addEventListener("click", loadMenu);
+
+  document.getElementById("btnResetProducts").addEventListener("click", () => {
+    if(!confirm("Apagar TODOS os produtos?")) return;
+    products=[]; saveProducts(); renderCats(); renderProducts();
+  });
+
+  document.getElementById("btnShowAll").addEventListener("click", () => {
+    elSearch.value = "";
+    elFilterCat.value = "Todas";
+    renderProducts();
+  });
+
+  document.getElementById("btnWeek").addEventListener("click", () => imprimirRelatorio("semana"));
+  document.getElementById("btnMonth").addEventListener("click", () => imprimirRelatorio("mes"));
+
+  elSearch.addEventListener("input", renderProducts);
+  elFilterCat.addEventListener("change", renderProducts);
+
+  // ===== Init =====
+  (function init(){
+    elToday.textContent = new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+    loadAll();
+    renderCats();
+    renderProducts();
+    renderCart();
+    renderReport();
+  })();
+</script>
+
+</body>
+</html>
